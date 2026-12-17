@@ -135,6 +135,8 @@ export const pt_BR: LanguageTranslation = {
                     '{{checked}} de {{total}} tabelas e views estão selecionadas, incluindo itens filtrados. Esta caixa altera apenas os itens listados.',
 
                 table: {
+                    field_visibility: 'Mostrar {{field}} no diagrama',
+                    fields_visibility: 'Mostrar todos os campos no diagrama',
                     fields: 'Campos',
                     nullable: 'Permite Nulo?',
                     primary_key: 'Chave Primária',

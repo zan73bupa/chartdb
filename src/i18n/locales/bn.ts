@@ -135,6 +135,8 @@ export const bn: LanguageTranslation = {
                     '{{total}}টি টেবিল ও ভিউয়ের মধ্যে {{checked}}টি নির্বাচিত, ফিল্টার করা আইটেমসহ। এই চেকবক্স শুধু তালিকায় দেখানো আইটেম পরিবর্তন করে।',
 
                 table: {
+                    field_visibility: 'ডায়াগ্রামে {{field}} দেখান',
+                    fields_visibility: 'ডায়াগ্রামে সব ফিল্ড দেখান',
                     fields: 'ফিল্ড',
                     nullable: 'নালযোগ্য?',
                     primary_key: 'প্রাথমিক কী',

@@ -135,6 +135,8 @@ export const de: LanguageTranslation = {
                     '{{checked}} von {{total}} Tabellen und Ansichten sind ausgewählt, einschließlich ausgefilterter Elemente. Dieses Kontrollkästchen ändert nur aufgelistete Elemente.',
 
                 table: {
+                    field_visibility: '{{field}} im Diagramm anzeigen',
+                    fields_visibility: 'Alle Felder im Diagramm anzeigen',
                     fields: 'Felder',
                     nullable: 'Nullable?',
                     primary_key: 'Primärschlüssel',

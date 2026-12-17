@@ -134,6 +134,8 @@ export const vi: LanguageTranslation = {
                     'Đã chọn {{checked}} trong {{total}} bảng và khung nhìn, bao gồm cả mục bị lọc. Hộp kiểm này chỉ thay đổi các mục trong danh sách.',
 
                 table: {
+                    field_visibility: 'Hiển thị {{field}} trên sơ đồ',
+                    fields_visibility: 'Hiển thị tất cả các trường trên sơ đồ',
                     fields: 'Trường',
                     nullable: 'Có thể NULL?',
                     primary_key: 'Khóa chính',

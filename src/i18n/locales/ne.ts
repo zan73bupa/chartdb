@@ -135,6 +135,8 @@ export const ne: LanguageTranslation = {
                     '{{total}} तालिका र भ्यूमध्ये {{checked}} छानिएका छन्, जसमा फिल्टर गरिएका वस्तुहरू पनि समावेश छन्। यो चेकबक्सले सूचीमा देखिएका वस्तुहरू मात्र परिवर्तन गर्छ।',
 
                 table: {
+                    field_visibility: 'चित्रमा {{field}} देखाउनुहोस्',
+                    fields_visibility: 'चित्रमा सबै फिल्डहरू देखाउनुहोस्',
                     fields: 'क्षेत्रहरू',
                     nullable: 'नलेबल?',
                     primary_key: 'प्राथमिक कुंजी',

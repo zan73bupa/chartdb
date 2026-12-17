@@ -532,7 +532,7 @@ export const calcTableHeight = (table?: DBTable): number => {
     const TABLE_FOOTER_HEIGHT = 32; // h-8 for show more button
     const TABLE_HEADER_HEIGHT = 42;
     // Calculate how many fields are visible
-    const fieldCount = table.fields.length;
+    const fieldCount = table.fields.filter((field) => !field.hidden).length;
     let visibleFieldCount = fieldCount;
 
     // If not expanded, use minimum of field count and TABLE_MINIMIZED_FIELDS

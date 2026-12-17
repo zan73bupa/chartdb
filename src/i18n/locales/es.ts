@@ -134,6 +134,9 @@ export const es: LanguageTranslation = {
                     '{{checked}} de {{total}} tablas y vistas están seleccionadas, incluidos los elementos filtrados. Esta casilla solo modifica los elementos de la lista.',
 
                 table: {
+                    field_visibility: 'Mostrar {{field}} en el diagrama',
+                    fields_visibility:
+                        'Mostrar todos los campos en el diagrama',
                     fields: 'Campos',
                     nullable: '¿Opcional?',
                     primary_key: 'Clave Primaria',

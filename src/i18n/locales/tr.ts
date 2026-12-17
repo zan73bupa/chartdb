@@ -134,6 +134,8 @@ export const tr: LanguageTranslation = {
                     'Filtrelenenler dahil {{total}} tablo ve görünümden {{checked}} tanesi seçili. Bu onay kutusu yalnızca listelenen öğeleri değiştirir.',
 
                 table: {
+                    field_visibility: '{{field}} alanını diyagramda göster',
+                    fields_visibility: 'Tüm alanları diyagramda göster',
                     fields: 'Alanlar',
                     nullable: 'Boş Bırakılabilir?',
                     primary_key: 'Birincil Anahtar',

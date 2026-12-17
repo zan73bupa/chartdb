@@ -134,6 +134,8 @@ export const id_ID: LanguageTranslation = {
                     '{{checked}} dari {{total}} tabel dan view dicentang, termasuk item yang difilter. Kotak centang ini hanya mengubah item yang tercantum.',
 
                 table: {
+                    field_visibility: 'Tampilkan {{field}} pada diagram',
+                    fields_visibility: 'Tampilkan semua kolom pada diagram',
                     fields: 'Kolom',
                     nullable: 'Bisa Kosong?',
                     primary_key: 'Kunci Utama',

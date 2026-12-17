@@ -24,6 +24,7 @@ export interface DBField {
     collation?: string | null;
     comments?: string | null;
     check?: string | null;
+    hidden?: boolean;
 }
 
 export const dbFieldSchema: z.ZodType<DBField> = z.object({
@@ -43,6 +44,7 @@ export const dbFieldSchema: z.ZodType<DBField> = z.object({
     collation: z.string().or(z.null()).optional(),
     comments: z.string().or(z.null()).optional(),
     check: z.string().or(z.null()).optional(),
+    hidden: z.boolean().optional(),
 });
 
 export const generateDBFieldSuffix = (

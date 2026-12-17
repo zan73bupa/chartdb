@@ -131,6 +131,8 @@ export const zh_CN: LanguageTranslation = {
                     '已勾选 {{total}} 个表和视图中的 {{checked}} 个，包括被筛选的项目。此复选框仅更改列表中的项目。',
 
                 table: {
+                    field_visibility: '在图中显示 {{field}}',
+                    fields_visibility: '在图中显示所有字段',
                     fields: '字段',
                     nullable: '可为空？',
                     primary_key: '主键',

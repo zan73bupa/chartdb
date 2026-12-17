@@ -132,6 +132,8 @@ export const en = {
 
                 table: {
                     fields: 'Fields',
+                    field_visibility: 'Show {{field}} on diagram',
+                    fields_visibility: 'Show all fields on diagram',
                     nullable: 'Nullable?',
                     primary_key: 'Primary Key',
                     indexes: 'Indexes',

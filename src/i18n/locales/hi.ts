@@ -135,6 +135,8 @@ export const hi: LanguageTranslation = {
                     '{{total}} तालिकाओं और व्यू में से {{checked}} चुने गए हैं, जिनमें फ़िल्टर किए गए आइटम भी शामिल हैं। यह चेकबॉक्स केवल सूची में दिखाए गए आइटम बदलता है।',
 
                 table: {
+                    field_visibility: 'डायग्राम में {{field}} दिखाएं',
+                    fields_visibility: 'डायग्राम में सभी फ़ील्ड दिखाएं',
                     fields: 'फ़ील्ड्स',
                     nullable: 'Nullable?',
                     primary_key: 'प्राथमिक कुंजी',

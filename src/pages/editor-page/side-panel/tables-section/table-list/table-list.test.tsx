@@ -27,6 +27,8 @@ import type { Diagram } from '@/lib/domain/diagram';
 import { filterTable } from '@/lib/domain/diagram-filter/filter';
 import { TablesSection } from '../tables-section';
 import { i18n } from '@/i18n/i18n';
+import { TableListItemContent } from './table-list-item/table-list-item-content/table-list-item-content';
+import { calcTableHeight, dbTableSchema } from '@/lib/domain/db-table';
 
 const makeTable = (
     id: string,
@@ -74,6 +76,8 @@ const storage = {
     ...storageInitialValue,
     getDiagramFilter: vi.fn(),
     updateDiagramFilter: vi.fn().mockResolvedValue(undefined),
+    getTable: vi.fn(),
+    updateTable: vi.fn().mockResolvedValue(undefined),
 };
 
 const Harness: React.FC<{ diagramToLoad?: Diagram }> = ({
@@ -146,6 +150,8 @@ beforeEach(async () => {
     storage.getDiagramFilter.mockReset();
     storage.getDiagramFilter.mockResolvedValue({});
     storage.updateDiagramFilter.mockClear();
+    storage.getTable.mockReset();
+    storage.updateTable.mockClear();
 });
 
 describe('table pane visibility', () => {
@@ -154,6 +160,7 @@ describe('table pane visibility', () => {
         const area = await screen.findByRole('checkbox', {
             name: 'Sales area',
         });
+
         const orders = screen.getByRole('checkbox', { name: 'sales.orders' });
         const summary = screen.getByRole('checkbox', { name: 'sales.summary' });
         const customers = screen.getByRole('checkbox', {
@@ -373,5 +380,108 @@ describe('table pane visibility', () => {
         expect(screen.getByTestId('visible').textContent).toBe(
             'orders,summary,customers'
         );
+    });
+});
+
+describe('field visibility', () => {
+    const table: DBTable = {
+        ...makeTable('orders', null),
+        fields: ['id', 'total'].map((name) => ({
+            id: name,
+            name,
+            type: { id: 'integer', name: 'integer' },
+            primaryKey: name === 'id',
+            unique: false,
+            nullable: false,
+            createdAt: 0,
+        })),
+    };
+    const fieldDiagram: Diagram = { ...diagram, tables: [table], areas: [] };
+
+    const FieldHarness = () => {
+        const { loadDiagramFromData, tables } = useChartDB();
+        React.useEffect(() => {
+            loadDiagramFromData(fieldDiagram);
+        }, [loadDiagramFromData]);
+        const currentTable = tables[0];
+        return currentTable ? (
+            <>
+                <TableListItemContent table={currentTable} />
+                <output data-testid="field-state">
+                    {currentTable.fields
+                        .map((field) => `${field.name}:${!!field.hidden}`)
+                        .join(',')}
+                </output>
+            </>
+        ) : null;
+    };
+
+    it('toggles individual fields and all fields without collapsing the list', async () => {
+        storage.getTable.mockResolvedValue(table);
+        render(<FieldHarness />, { wrapper: Wrapper });
+        const all = await screen.findByRole('checkbox', {
+            name: 'Show all fields on diagram',
+        });
+        const id = screen.getByRole('checkbox', {
+            name: 'Show id on diagram',
+        });
+        const total = screen.getByRole('checkbox', {
+            name: 'Show total on diagram',
+        });
+        fireEvent.click(id);
+        expect(id.getAttribute('aria-checked')).toBe('false');
+        expect(all.getAttribute('aria-checked')).toBe('mixed');
+        expect(total.getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByTestId('field-state').textContent).toBe(
+            'id:true,total:false'
+        );
+        await waitFor(() =>
+            expect(storage.updateTable).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    id: 'orders',
+                    attributes: expect.objectContaining({
+                        fields: [
+                            expect.objectContaining({ id: 'id', hidden: true }),
+                            expect.objectContaining({ id: 'total' }),
+                        ],
+                    }),
+                })
+            )
+        );
+        fireEvent.click(all);
+        expect(all.getAttribute('aria-checked')).toBe('true');
+        fireEvent.click(all);
+        expect(all.getAttribute('aria-checked')).toBe('false');
+        expect(screen.getByTestId('field-state').textContent).toBe(
+            'id:true,total:true'
+        );
+        expect(storage.updateTable).toHaveBeenCalledWith(
+            expect.objectContaining({
+                id: 'orders',
+                attributes: {
+                    fields: [
+                        expect.objectContaining({ id: 'id', hidden: true }),
+                        expect.objectContaining({ id: 'total', hidden: true }),
+                    ],
+                },
+            })
+        );
+        expect(
+            screen.getByRole('checkbox', { name: 'Show id on diagram' })
+        ).toBeTruthy();
+        fireEvent.click(all);
+        expect(screen.getByTestId('field-state').textContent).toBe(
+            'id:false,total:false'
+        );
+    });
+
+    it('preserves hidden settings through schema parsing and table sizing', () => {
+        const hidden = {
+            ...table,
+            fields: table.fields.map((field) => ({ ...field, hidden: true })),
+        };
+        expect(dbTableSchema.parse(hidden).fields[0].hidden).toBe(true);
+        expect(calcTableHeight(hidden)).toBe(42);
+        expect(calcTableHeight(table)).toBe(106);
     });
 });

@@ -133,6 +133,8 @@ export const uk: LanguageTranslation = {
                     'Позначено {{checked}} з {{total}} таблиць і подань, включно з відфільтрованими. Цей прапорець змінює лише елементи у списку.',
 
                 table: {
+                    field_visibility: 'Показати {{field}} на діаграмі',
+                    fields_visibility: 'Показати всі поля на діаграмі',
                     fields: 'Поля',
                     nullable: 'Може бути Null?',
                     primary_key: 'Первинний ключ',

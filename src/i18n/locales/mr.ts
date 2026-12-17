@@ -137,6 +137,8 @@ export const mr: LanguageTranslation = {
                     '{{total}} टेबल आणि व्ह्यूपैकी {{checked}} निवडले आहेत; यात फिल्टर केलेल्या घटकांचाही समावेश आहे. हा चेकबॉक्स फक्त यादीतील घटक बदलतो.',
 
                 table: {
+                    field_visibility: 'आकृतीमध्ये {{field}} दाखवा',
+                    fields_visibility: 'आकृतीमध्ये सर्व फील्ड दाखवा',
                     fields: 'फील्ड्स',
                     nullable: 'नल करण्यायोग्य?',
                     primary_key: 'प्राथमिक की',

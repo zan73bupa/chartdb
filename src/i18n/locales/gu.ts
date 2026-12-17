@@ -135,6 +135,8 @@ export const gu: LanguageTranslation = {
                     '{{total}} ટેબલ અને વ્યૂમાંથી {{checked}} પસંદ છે, જેમાં ફિલ્ટર થયેલી વસ્તુઓ પણ સામેલ છે. આ ચેકબોક્સ ફક્ત યાદીમાં દેખાતી વસ્તુઓ બદલે છે.',
 
                 table: {
+                    field_visibility: 'ડાયાગ્રામમાં {{field}} બતાવો',
+                    fields_visibility: 'ડાયાગ્રામમાં બધા ફીલ્ડ બતાવો',
                     fields: 'ફીલ્ડ્સ',
                     //TODO translate
                     nullable: 'Nullable?',

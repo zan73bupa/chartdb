@@ -12,6 +12,7 @@ import {
     useStore,
     Handle,
     Position,
+    useUpdateNodeInternals,
 } from '@xyflow/react';
 import { Button } from '@/components/button/button';
 import {
@@ -34,7 +35,12 @@ import {
     TABLE_MINIMIZED_FIELDS,
     type DBTable,
 } from '@/lib/domain/db-table';
-import { TableNodeField } from './table-node-field';
+import {
+    LEFT_HANDLE_ID_PREFIX,
+    RIGHT_HANDLE_ID_PREFIX,
+    TARGET_ID_PREFIX,
+    TableNodeField,
+} from './table-node-field';
 import { useLayout } from '@/hooks/use-layout';
 import { useChartDB } from '@/hooks/use-chartdb';
 import type { RelationshipEdgeType } from '../relationship-edge/relationship-edge';
@@ -87,6 +93,7 @@ export const TableNode: React.FC<NodeProps<TableNodeType>> = React.memo(
         },
     }) => {
         const { updateTable, relationships, readonly } = useChartDB();
+        const updateNodeInternals = useUpdateNodeInternals();
         const edges = useStore((store) => store.edges) as EdgeType[];
         const {
             openTableFromSidebar,
@@ -135,7 +142,10 @@ export const TableNode: React.FC<NodeProps<TableNodeType>> = React.memo(
             isSummaryOnly,
         } = useDiff();
 
-        const fields = useMemo(() => table.fields, [table.fields]);
+        const fields = useMemo(
+            () => table.fields.filter((field) => !field.hidden),
+            [table.fields]
+        );
 
         // Effect to manage field count when entering/exiting edit mode
         useEffect(() => {
@@ -335,6 +345,16 @@ export const TableNode: React.FC<NodeProps<TableNodeType>> = React.memo(
             editModeInitialFieldCount,
         ]);
 
+        const hiddenFields = useMemo(() => {
+            const visibleIds = new Set(visibleFields.map((field) => field.id));
+            return table.fields.filter((field) => !visibleIds.has(field.id));
+        }, [table.fields, visibleFields]);
+
+        useEffect(() => {
+            const frame = requestAnimationFrame(() => updateNodeInternals(id));
+            return () => cancelAnimationFrame(frame);
+        }, [id, updateNodeInternals, visibleFields, hiddenFields]);
+
         const isPartOfCreatingRelationship = useMemo(
             () =>
                 tempFloatingEdge?.sourceNodeId === id ||
@@ -507,7 +527,45 @@ export const TableNode: React.FC<NodeProps<TableNodeType>> = React.memo(
                         className="h-2 rounded-t-[6px]"
                         style={{ backgroundColor: tableColor }}
                     ></div>
-                    <div className="group flex h-9 items-center justify-between bg-slate-200 px-2 dark:bg-slate-900">
+                    <div className="group relative flex h-9 items-center justify-between bg-slate-200 px-2 dark:bg-slate-900">
+                        {!table.isView &&
+                            hiddenFields.map((field) => (
+                                <React.Fragment key={field.id}>
+                                    <Handle
+                                        id={`${LEFT_HANDLE_ID_PREFIX}${field.id}`}
+                                        type="source"
+                                        position={Position.Left}
+                                        className="!invisible"
+                                        isConnectable={false}
+                                    />
+                                    <Handle
+                                        id={`${RIGHT_HANDLE_ID_PREFIX}${field.id}`}
+                                        type="source"
+                                        position={Position.Right}
+                                        className="!invisible"
+                                        isConnectable={false}
+                                    />
+                                    {Array.from({
+                                        length:
+                                            targetEdgeCounts?.[field.id] ??
+                                            relationships.filter(
+                                                (rel) =>
+                                                    rel.targetTableId === id &&
+                                                    rel.targetFieldId ===
+                                                        field.id
+                                            ).length,
+                                    }).map((_, index) => (
+                                        <Handle
+                                            key={index}
+                                            id={`${TARGET_ID_PREFIX}${index}_${field.id}`}
+                                            type="target"
+                                            position={Position.Left}
+                                            className="!invisible"
+                                            isConnectable={false}
+                                        />
+                                    ))}
+                                </React.Fragment>
+                            ))}
                         <div className="flex min-w-0 flex-1 items-center gap-2">
                             {isDiffNewTable ? (
                                 <Tooltip>

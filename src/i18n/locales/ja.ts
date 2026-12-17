@@ -137,6 +137,8 @@ export const ja: LanguageTranslation = {
                     'フィルターされた項目を含む{{total}}個のテーブルとビューのうち{{checked}}個が選択されています。このチェックボックスは一覧の項目のみを変更します。',
 
                 table: {
+                    field_visibility: '図に{{field}}を表示',
+                    fields_visibility: '図にすべてのフィールドを表示',
                     fields: 'フィールド',
                     nullable: 'NULL可能?',
                     primary_key: '主キー',

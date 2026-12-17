@@ -131,6 +131,8 @@ export const zh_TW: LanguageTranslation = {
                     '已勾選 {{total}} 個資料表與檢視中的 {{checked}} 個，包括篩選掉的項目。此核取方塊只會變更清單中的項目。',
 
                 table: {
+                    field_visibility: '在圖中顯示 {{field}}',
+                    fields_visibility: '在圖中顯示所有欄位',
                     fields: '欄位',
                     nullable: '可為 NULL?',
                     primary_key: '主鍵',

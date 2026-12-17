@@ -132,6 +132,8 @@ export const ru: LanguageTranslation = {
                     'Отмечено {{checked}} из {{total}} таблиц и представлений, включая отфильтрованные. Этот флажок меняет только элементы в списке.',
 
                 table: {
+                    field_visibility: 'Показать {{field}} на диаграмме',
+                    fields_visibility: 'Показать все поля на диаграмме',
                     fields: 'Поля',
                     nullable: 'Может быть NULL?',
                     primary_key: 'Первичный ключ',

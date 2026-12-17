@@ -134,6 +134,8 @@ export const ko_KR: LanguageTranslation = {
                     '필터링된 항목을 포함한 테이블과 뷰 {{total}}개 중 {{checked}}개가 선택되었습니다. 이 확인란은 목록에 표시된 항목만 변경합니다.',
 
                 table: {
+                    field_visibility: '다이어그램에 {{field}} 표시',
+                    fields_visibility: '다이어그램에 모든 필드 표시',
                     fields: '필드',
                     nullable: 'null 여부',
                     primary_key: '기본키',

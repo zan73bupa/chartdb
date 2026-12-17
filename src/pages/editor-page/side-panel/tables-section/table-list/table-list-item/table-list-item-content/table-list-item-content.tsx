@@ -38,6 +38,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { ColorPicker } from '@/components/color-picker/color-picker';
+import { Checkbox } from '@/components/checkbox/checkbox';
 
 type AccordionItemValue = 'fields' | 'indexes' | 'checks';
 
@@ -160,31 +161,59 @@ export const TableListItemContent: React.FC<TableListItemContentProps> = ({
                 }
             >
                 <AccordionItem value="fields" className="mb-2 border-y-0">
-                    <AccordionTrigger
-                        iconPosition="right"
-                        className="group flex flex-1 p-0 px-2 py-1 text-xs text-subtitle hover:bg-secondary"
-                        asChild
-                    >
-                        <div className="flex flex-1 items-center justify-between">
-                            <div className="flex flex-row items-center gap-1">
-                                <FileType2 className="size-4" />
-                                {t('side_panel.tables_section.table.fields')}
-                            </div>
-                            {!readonly ? (
-                                <div className="flex flex-row-reverse">
-                                    <div className="hidden flex-row-reverse group-hover:flex">
-                                        <Button
-                                            variant="ghost"
-                                            className="size-4 p-0 text-xs hover:bg-primary-foreground"
-                                            onClick={createFieldHandler}
-                                        >
-                                            <Plus className="size-4 shrink-0 text-muted-foreground transition-transform duration-200" />
-                                        </Button>
-                                    </div>
+                    <div className="flex items-center">
+                        <Checkbox
+                            className="ml-2"
+                            aria-label={t(
+                                'side_panel.tables_section.table.fields_visibility'
+                            )}
+                            disabled={readonly || table.fields.length === 0}
+                            checked={
+                                table.fields.every((field) => !field.hidden)
+                                    ? true
+                                    : table.fields.every(
+                                            (field) => field.hidden
+                                        )
+                                      ? false
+                                      : 'indeterminate'
+                            }
+                            onCheckedChange={(checked) =>
+                                updateTable(table.id, {
+                                    fields: table.fields.map((field) => ({
+                                        ...field,
+                                        hidden: checked !== true,
+                                    })),
+                                })
+                            }
+                        />
+                        <AccordionTrigger
+                            iconPosition="right"
+                            className="group flex flex-1 p-0 px-2 py-1 text-xs text-subtitle hover:bg-secondary"
+                            asChild
+                        >
+                            <div className="flex flex-1 items-center justify-between">
+                                <div className="flex flex-row items-center gap-1">
+                                    <FileType2 className="size-4" />
+                                    {t(
+                                        'side_panel.tables_section.table.fields'
+                                    )}
                                 </div>
-                            ) : null}
-                        </div>
-                    </AccordionTrigger>
+                                {!readonly ? (
+                                    <div className="flex flex-row-reverse">
+                                        <div className="hidden flex-row-reverse group-hover:flex">
+                                            <Button
+                                                variant="ghost"
+                                                className="size-4 p-0 text-xs hover:bg-primary-foreground"
+                                                onClick={createFieldHandler}
+                                            >
+                                                <Plus className="size-4 shrink-0 text-muted-foreground transition-transform duration-200" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ) : null}
+                            </div>
+                        </AccordionTrigger>
+                    </div>
                     <AccordionContent className="flex flex-col pb-0 pt-1">
                         <DndContext
                             sensors={sensors}

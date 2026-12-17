@@ -16,6 +16,7 @@ import { SelectBox } from '@/components/select-box/select-box';
 import { TableFieldPopover } from './table-field-modal/table-field-modal';
 import type { DatabaseType, DBTable } from '@/lib/domain';
 import { requiresNotNull } from '@/lib/data/data-types/data-types';
+import { Checkbox } from '@/components/checkbox/checkbox';
 
 export interface TableFieldProps {
     table: DBTable;
@@ -79,6 +80,17 @@ export const TableField: React.FC<TableFieldProps> = ({
                         <GripVertical className="size-3.5  text-muted-foreground" />
                     </div>
                 ) : null}
+                <Checkbox
+                    checked={!field.hidden}
+                    disabled={readonly}
+                    aria-label={t(
+                        'side_panel.tables_section.table.field_visibility',
+                        { field: field.name }
+                    )}
+                    onCheckedChange={(checked) =>
+                        updateField({ hidden: checked !== true })
+                    }
+                />
                 <span className="relative min-w-0 flex-1">
                     <Tooltip>
                         <TooltipTrigger asChild>

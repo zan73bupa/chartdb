@@ -132,6 +132,8 @@ export const hr: LanguageTranslation = {
                     'Označeno je {{checked}} od {{total}} tablica i pogleda, uključujući filtrirane stavke. Ovaj potvrdni okvir mijenja samo stavke prikazane na popisu.',
 
                 table: {
+                    field_visibility: 'Prikaži {{field}} na dijagramu',
+                    fields_visibility: 'Prikaži sva polja na dijagramu',
                     fields: 'Polja',
                     nullable: 'Može biti null?',
                     primary_key: 'Primarni ključ',

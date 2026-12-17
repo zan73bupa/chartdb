@@ -132,6 +132,9 @@ export const fr: LanguageTranslation = {
                     '{{checked}} tables et vues sur {{total}} sont cochées, éléments filtrés compris. Cette case ne modifie que les éléments affichés dans la liste.',
 
                 table: {
+                    field_visibility: 'Afficher {{field}} sur le diagramme',
+                    fields_visibility:
+                        'Afficher tous les champs sur le diagramme',
                     fields: 'Champs',
                     nullable: 'Nullable?',
                     primary_key: 'Clé Primaire',

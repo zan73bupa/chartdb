@@ -134,6 +134,8 @@ export const ar: LanguageTranslation = {
                     'تم تحديد {{checked}} من أصل {{total}} من الجداول والعروض، بما في ذلك العناصر المستبعدة بالتصفية. يغيّر مربع الاختيار العناصر المدرجة فقط.',
 
                 table: {
+                    field_visibility: 'إظهار {{field}} في المخطط',
+                    fields_visibility: 'إظهار جميع الحقول في المخطط',
                     fields: 'الحقول',
                     nullable: 'يمكن ان يكون فارغاً؟',
                     primary_key: 'المفتاح الأساسي',
