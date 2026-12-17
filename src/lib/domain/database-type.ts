@@ -6,6 +6,7 @@ export enum DatabaseType {
     MARIADB = 'mariadb',
     SQLITE = 'sqlite',
     CLICKHOUSE = 'clickhouse',
+    DATABRICKS = 'databricks',
     COCKROACHDB = 'cockroachdb',
     ORACLE = 'oracle',
 }

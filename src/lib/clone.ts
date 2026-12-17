@@ -228,15 +228,23 @@ export const cloneDiagram = (
 
     const notes: Note[] =
         diagram.notes
-            ?.map((note) => {
+            ?.map((note): Note | null => {
                 const id = getNewId(note.id);
                 if (!id) {
                     return null;
                 }
 
+                const parentAreaId = note.parentAreaId
+                    ? getNewId(note.parentAreaId)
+                    : note.parentAreaId;
+                if (note.parentAreaId && !parentAreaId) {
+                    throw new Error('Note parent area id not found');
+                }
+
                 return {
                     ...note,
                     id,
+                    parentAreaId,
                 } satisfies Note;
             })
             .filter((note): note is Note => note !== null) ?? [];

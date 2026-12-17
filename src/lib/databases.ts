@@ -23,6 +23,9 @@ import CockroachDBLogo2 from '@/assets/cockroachdb_logo_2.png';
 import OracleLogo from '@/assets/oracle_logo.png';
 import OracleLogoDark from '@/assets/oracle_logo_dark.png';
 import OracleLogo2 from '@/assets/oracle_logo_2.png';
+import DatabricksLogo from '@/assets/databricks_logo.png';
+import DatabricksLogoDark from '@/assets/databricks_logo_dark.png';
+import DatabricksLogo2 from '@/assets/databricks_logo_2.png';
 import { DatabaseType } from './domain/database-type';
 import type { EffectiveTheme } from './types';
 
@@ -34,6 +37,7 @@ export const databaseTypeToLabelMap: Record<DatabaseType, string> = {
     [DatabaseType.MARIADB]: 'MariaDB',
     [DatabaseType.SQLITE]: 'SQLite',
     [DatabaseType.CLICKHOUSE]: 'ClickHouse',
+    [DatabaseType.DATABRICKS]: 'Databricks',
     [DatabaseType.COCKROACHDB]: 'CockroachDB',
     [DatabaseType.ORACLE]: 'Oracle',
 };
@@ -45,6 +49,7 @@ export const databaseLogoMap: Record<DatabaseType, string> = {
     [DatabaseType.SQLITE]: SqliteLogo,
     [DatabaseType.SQL_SERVER]: SqlServerLogo,
     [DatabaseType.CLICKHOUSE]: ClickhouseLogo,
+    [DatabaseType.DATABRICKS]: DatabricksLogo,
     [DatabaseType.COCKROACHDB]: CockroachDBLogo,
     [DatabaseType.ORACLE]: OracleLogo,
     [DatabaseType.GENERIC]: '',
@@ -57,6 +62,7 @@ export const databaseDarkLogoMap: Record<DatabaseType, string> = {
     [DatabaseType.SQLITE]: SqliteLogoDark,
     [DatabaseType.SQL_SERVER]: SqlServerLogoDark,
     [DatabaseType.CLICKHOUSE]: ClickhouseLogoDark,
+    [DatabaseType.DATABRICKS]: DatabricksLogoDark,
     [DatabaseType.COCKROACHDB]: CockroachDBLogoDark,
     [DatabaseType.ORACLE]: OracleLogoDark,
     [DatabaseType.GENERIC]: '',
@@ -77,6 +83,7 @@ export const databaseSecondaryLogoMap: Record<DatabaseType, string> = {
     [DatabaseType.SQLITE]: SqliteLogo2,
     [DatabaseType.SQL_SERVER]: SqlServerLogo2,
     [DatabaseType.CLICKHOUSE]: ClickhouseLogo2,
+    [DatabaseType.DATABRICKS]: DatabricksLogo2,
     [DatabaseType.COCKROACHDB]: CockroachDBLogo2,
     [DatabaseType.ORACLE]: OracleLogo2,
     [DatabaseType.GENERIC]: GeneralDBLogo2,

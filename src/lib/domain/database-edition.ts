@@ -62,6 +62,7 @@ export const databaseTypeToEditionMap: Record<DatabaseType, DatabaseEdition[]> =
         [DatabaseType.GENERIC]: [],
         [DatabaseType.MARIADB]: [],
         [DatabaseType.CLICKHOUSE]: [],
+        [DatabaseType.DATABRICKS]: [],
         [DatabaseType.COCKROACHDB]: [],
         [DatabaseType.ORACLE]: [],
     };

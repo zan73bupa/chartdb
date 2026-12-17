@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Dialog, DialogContent } from '@/components/dialog/dialog';
 import { DatabaseType } from '@/lib/domain/database-type';
+import { generateTableKey } from '@/lib/domain';
 import { useStorage } from '@/hooks/use-storage';
 import type { Diagram } from '@/lib/domain/diagram';
 import { loadFromDatabaseMetadata } from '@/lib/data/import-metadata/import';
@@ -197,8 +198,20 @@ export const CreateDiagramDialog: React.FC<CreateDiagramDialogProps> = ({
                     }
                 );
 
-                const totalTablesAndViews =
-                    metadata.tables.length + (metadata.views?.length || 0);
+                const totalTablesAndViews = new Set([
+                    ...metadata.tables.map((table) =>
+                        generateTableKey({
+                            schemaName: table.schema,
+                            tableName: table.table,
+                        })
+                    ),
+                    ...metadata.views.map((view) =>
+                        generateTableKey({
+                            schemaName: view.schema,
+                            tableName: view.view_name,
+                        })
+                    ),
+                ]).size;
 
                 setParsedMetadata(metadata);
 

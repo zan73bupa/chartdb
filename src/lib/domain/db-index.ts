@@ -53,6 +53,7 @@ export const databaseIndexTypes: Record<DatabaseType, IndexType[] | undefined> =
         [DatabaseType.SQL_SERVER]: undefined,
         [DatabaseType.SQLITE]: undefined,
         [DatabaseType.CLICKHOUSE]: undefined,
+        [DatabaseType.DATABRICKS]: undefined,
         [DatabaseType.ORACLE]: undefined,
         [DatabaseType.GENERIC]: undefined,
     };
@@ -68,6 +69,7 @@ export const defaultIndexTypeForDatabase: Record<
     [DatabaseType.SQL_SERVER]: undefined,
     [DatabaseType.SQLITE]: undefined,
     [DatabaseType.CLICKHOUSE]: undefined,
+    [DatabaseType.DATABRICKS]: undefined,
     [DatabaseType.ORACLE]: undefined,
     [DatabaseType.GENERIC]: undefined,
 };

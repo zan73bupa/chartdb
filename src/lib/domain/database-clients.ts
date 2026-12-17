@@ -26,6 +26,7 @@ export const databaseTypeToClientsMap: Record<DatabaseType, DatabaseClient[]> =
         [DatabaseType.SQL_SERVER]: [],
         [DatabaseType.MARIADB]: [],
         [DatabaseType.CLICKHOUSE]: [],
+        [DatabaseType.DATABRICKS]: [],
         [DatabaseType.COCKROACHDB]: [],
         [DatabaseType.ORACLE]: [],
     };

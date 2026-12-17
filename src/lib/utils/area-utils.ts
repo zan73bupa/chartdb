@@ -1,6 +1,7 @@
 import type { DBTable } from '@/lib/domain/db-table';
 import type { DBRelationship } from '@/lib/domain/db-relationship';
 import type { Area } from '@/lib/domain/area';
+import type { Note } from '@/lib/domain/note';
 import {
     adjustTablePositionsWithoutAreas,
     calcTableHeight,
@@ -8,31 +9,36 @@ import {
     MIN_TABLE_SIZE,
 } from '@/lib/domain/db-table';
 
+type Bounds = Pick<Note, 'x' | 'y' | 'width' | 'height'>;
+
+const isInsideArea = (bounds: Bounds, area: Area): boolean =>
+    bounds.x >= area.x &&
+    bounds.y >= area.y &&
+    bounds.x + bounds.width <= area.x + area.width &&
+    bounds.y + bounds.height <= area.y + area.height;
+
+const findAreaContainingBounds = (
+    bounds: Bounds,
+    areas: Area[]
+): Area | null => {
+    const sortedAreas = [...areas].sort(
+        (a, b) => (b.order ?? 0) - (a.order ?? 0)
+    );
+    return sortedAreas.find((area) => isInsideArea(bounds, area)) ?? null;
+};
+
 /**
  * Check if a table is inside an area based on their positions and dimensions
  */
 export const isTableInsideArea = (table: DBTable, area: Area): boolean => {
-    // Get table dimensions (assuming default width if not specified)
-    const tableWidth = table.width ?? MIN_TABLE_SIZE;
-    const tableHeight = calcTableHeight(table);
-
-    // Check if table's top-left corner is inside the area
-    const tableLeft = table.x;
-    const tableRight = table.x + tableWidth;
-    const tableTop = table.y;
-    const tableBottom = table.y + tableHeight;
-
-    const areaLeft = area.x;
-    const areaRight = area.x + area.width;
-    const areaTop = area.y;
-    const areaBottom = area.y + area.height;
-
-    // Check if table is completely inside the area
-    return (
-        tableLeft >= areaLeft &&
-        tableRight <= areaRight &&
-        tableTop >= areaTop &&
-        tableBottom <= areaBottom
+    return isInsideArea(
+        {
+            x: table.x,
+            y: table.y,
+            width: table.width ?? MIN_TABLE_SIZE,
+            height: calcTableHeight(table),
+        },
+        area
     );
 };
 
@@ -43,19 +49,21 @@ export const findContainingArea = (
     table: DBTable,
     areas: Area[]
 ): Area | null => {
-    // Sort areas by order (if available) to prioritize top-most areas
-    const sortedAreas = [...areas].sort(
-        (a, b) => (b.order ?? 0) - (a.order ?? 0)
+    return findAreaContainingBounds(
+        {
+            x: table.x,
+            y: table.y,
+            width: table.width ?? MIN_TABLE_SIZE,
+            height: calcTableHeight(table),
+        },
+        areas
     );
-
-    for (const area of sortedAreas) {
-        if (isTableInsideArea(table, area)) {
-            return area;
-        }
-    }
-
-    return null;
 };
+
+export const findContainingNoteArea = (
+    note: Note,
+    areas: Area[]
+): Area | null => findAreaContainingBounds(note, areas);
 
 /**
  * Update tables with their parent area IDs based on containment
@@ -88,6 +96,23 @@ export const getTablesInArea = (
     tables: DBTable[]
 ): DBTable[] => {
     return tables.filter((table) => table.parentAreaId === areaId);
+};
+
+export const moveAreaNotes = (
+    notes: Note[],
+    area: Area,
+    position: { x: number; y: number }
+): Note[] => {
+    const deltaX = position.x - area.x;
+    const deltaY = position.y - area.y;
+    if (deltaX === 0 && deltaY === 0) return [];
+    return notes
+        .filter((note) => note.parentAreaId === area.id)
+        .map((note) => ({
+            ...note,
+            x: note.x + deltaX,
+            y: note.y + deltaY,
+        }));
 };
 
 const AREA_PADDING = 30;

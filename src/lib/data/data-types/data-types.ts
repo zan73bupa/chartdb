@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { DatabaseType } from '../../domain/database-type';
 import { databaseSupportsArrays } from '../../domain/database-capabilities';
 import { clickhouseDataTypes } from './clickhouse-data-types';
+import { databricksDataTypes } from './databricks-data-types';
 import { genericDataTypes } from './generic-data-types';
 import { mariadbDataTypes } from './mariadb-data-types';
 import { mysqlDataTypes } from './mysql-data-types';
@@ -50,6 +51,7 @@ export const dataTypeMap: Record<DatabaseType, readonly DataTypeData[]> = {
     [DatabaseType.MARIADB]: mariadbDataTypes,
     [DatabaseType.SQLITE]: sqliteDataTypes,
     [DatabaseType.CLICKHOUSE]: clickhouseDataTypes,
+    [DatabaseType.DATABRICKS]: databricksDataTypes,
     [DatabaseType.COCKROACHDB]: postgresDataTypes,
     [DatabaseType.ORACLE]: oracleDataTypes,
 } as const;
@@ -88,6 +90,9 @@ export const sortedDataTypeMap: Record<DatabaseType, readonly DataTypeData[]> =
         [DatabaseType.CLICKHOUSE]: sortDataTypes([
             ...dataTypeMap[DatabaseType.CLICKHOUSE],
         ]),
+        [DatabaseType.DATABRICKS]: sortDataTypes([
+            ...dataTypeMap[DatabaseType.DATABRICKS],
+        ]),
         [DatabaseType.COCKROACHDB]: sortDataTypes([
             ...dataTypeMap[DatabaseType.COCKROACHDB],
         ]),
@@ -110,6 +115,7 @@ const compatibleTypes: Record<DatabaseType, Record<string, string[]>> = {
     [DatabaseType.MARIADB]: {},
     [DatabaseType.SQLITE]: {},
     [DatabaseType.CLICKHOUSE]: {},
+    [DatabaseType.DATABRICKS]: {},
     [DatabaseType.COCKROACHDB]: {},
     [DatabaseType.ORACLE]: {},
     [DatabaseType.GENERIC]: {},

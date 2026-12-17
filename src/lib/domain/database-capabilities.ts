@@ -39,6 +39,10 @@ export const DATABASE_CAPABILITIES: Record<DatabaseType, DatabaseCapabilities> =
         [DatabaseType.CLICKHOUSE]: {
             supportsSchemas: true,
         },
+        [DatabaseType.DATABRICKS]: {
+            supportsSchemas: true,
+            supportsComments: true,
+        },
         [DatabaseType.ORACLE]: {
             supportsSchemas: true,
             supportsComments: true,

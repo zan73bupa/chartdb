@@ -66,11 +66,27 @@ export const SelectTables: React.FC<SelectTablesProps> = ({
     // Prepare all tables and views with their metadata
     const allTables = useMemo(() => {
         const tables: TableInfo[] = [];
+        const viewKeys = new Set(
+            databaseMetadata?.views?.map((view) =>
+                generateTableKey({
+                    tableName: view.view_name,
+                    schemaName: schemaNameToDomainSchemaName(view.schema),
+                })
+            )
+        );
 
         // Add regular tables
         databaseMetadata?.tables.forEach((table) => {
             const schema = schemaNameToDomainSchemaName(table.schema);
             const tableName = table.table;
+
+            if (
+                viewKeys.has(
+                    generateTableKey({ tableName, schemaName: schema })
+                )
+            ) {
+                return;
+            }
 
             const key = `table:${generateTableKey({ tableName, schemaName: schema })}`;
 

@@ -33,7 +33,10 @@ const TRANSACTIONAL_DB_TYPES: DatabaseType[] = [
 ];
 
 // Analytical databases - OLAP systems optimized for complex queries and analytics
-const ANALYTICAL_DB_TYPES: DatabaseType[] = [DatabaseType.CLICKHOUSE];
+const ANALYTICAL_DB_TYPES: DatabaseType[] = [
+    DatabaseType.CLICKHOUSE,
+    DatabaseType.DATABRICKS,
+];
 
 export const SelectDatabaseContent: React.FC<SelectDatabaseContentProps> = ({
     databaseType,

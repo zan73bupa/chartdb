@@ -79,6 +79,16 @@ export const SmartQueryInstructions: React.FC<SmartQueryInstructionsProps> = ({
                         <span className="font-medium">1.</span>{' '}
                         {t('new_diagram_dialog.import_database.step_1')}
                     </div>
+                    {databaseType === DatabaseType.DATABRICKS && (
+                        <p>
+                            Select the desired Unity Catalog catalog in the SQL
+                            editor before running the query. Only metadata
+                            visible to your account is returned; view
+                            definitions are available only to their owners.
+                            Foreign keys pointing to another catalog are not
+                            included.
+                        </p>
+                    )}
                     {databaseType === DatabaseType.SQL_SERVER && (
                         <SSMSInfo
                             open={showSSMSInfoDialog}

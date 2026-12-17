@@ -8,6 +8,8 @@ import {
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { Note } from '@/lib/domain/note';
+import type { Area } from '@/lib/domain/area';
+import { findContainingNoteArea } from '@/lib/utils/area-utils';
 import { useChartDB } from '@/hooks/use-chartdb';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/color-picker/color-picker';
@@ -18,6 +20,9 @@ import {
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/components/dropdown-menu/dropdown-menu';
 import { ListItemHeaderButton } from '@/pages/editor-page/side-panel/list-item-header-button/list-item-header-button';
@@ -30,7 +35,8 @@ export interface NoteListItemProps {
 
 export const NoteListItem = React.forwardRef<HTMLDivElement, NoteListItemProps>(
     ({ note }, forwardedRef) => {
-        const { updateNote, removeNote, readonly } = useChartDB();
+        const { updateNote, updateArea, removeNote, readonly, areas } =
+            useChartDB();
         const { t } = useTranslation();
         const { focusOnNote } = useFocusOn();
 
@@ -66,6 +72,33 @@ export const NoteListItem = React.forwardRef<HTMLDivElement, NoteListItemProps>(
             [focusOnNote, note.id]
         );
 
+        const handleMoveToArea = useCallback(
+            async (area: Area) => {
+                const width = Math.max(area.width, note.width + 20);
+                const height = Math.max(area.height, note.height + 40);
+                if (width !== area.width || height !== area.height) {
+                    await updateArea(area.id, { width, height });
+                }
+                await updateNote(note.id, {
+                    parentAreaId: area.id,
+                    x: area.x + 20,
+                    y: area.y + 40,
+                });
+            },
+            [note.id, note.width, note.height, updateArea, updateNote]
+        );
+
+        const handleRemoveFromArea = useCallback(() => {
+            const x = findContainingNoteArea(note, areas)
+                ? areas.reduce(
+                      (right, area) =>
+                          Math.max(right, area.x + area.width + 20),
+                      note.x
+                  )
+                : note.x;
+            updateNote(note.id, { parentAreaId: null, x });
+        }, [areas, note, updateNote]);
+
         const renderDropDownMenu = useCallback(
             () => (
                 <DropdownMenu>
@@ -82,6 +115,32 @@ export const NoteListItem = React.forwardRef<HTMLDivElement, NoteListItemProps>(
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
+                            <DropdownMenuSub>
+                                <DropdownMenuSubTrigger>
+                                    {t('table_node_context_menu.move_to_area')}
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent>
+                                    {areas.map((area) => (
+                                        <DropdownMenuItem
+                                            key={area.id}
+                                            disabled={
+                                                note.parentAreaId === area.id
+                                            }
+                                            onClick={() =>
+                                                handleMoveToArea(area)
+                                            }
+                                        >
+                                            {area.name}
+                                        </DropdownMenuItem>
+                                    ))}
+                                    <DropdownMenuItem
+                                        disabled={!note.parentAreaId}
+                                        onClick={handleRemoveFromArea}
+                                    >
+                                        {t('table_node_context_menu.no_area')}
+                                    </DropdownMenuItem>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
                             <DropdownMenuItem
                                 onClick={handleDelete}
                                 className="flex justify-between !text-red-700"
@@ -95,7 +154,14 @@ export const NoteListItem = React.forwardRef<HTMLDivElement, NoteListItemProps>(
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
-            [handleDelete, t]
+            [
+                areas,
+                handleDelete,
+                handleMoveToArea,
+                handleRemoveFromArea,
+                note.parentAreaId,
+                t,
+            ]
         );
 
         return (

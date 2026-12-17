@@ -111,11 +111,13 @@ import { ConnectionLine } from './connection-line/connection-line';
 import {
     updateTablesParentAreas,
     getTablesInArea,
+    moveAreaNotes,
 } from '@/lib/utils/area-utils';
 import { CanvasFilter } from './canvas-filter/canvas-filter';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { ShowAllButton } from './show-all-button';
 import { useIsLostInCanvas } from './hooks/use-is-lost-in-canvas';
+import { useNoteParentAreas } from './hooks/use-note-parent-areas';
 import type { DiagramFilter } from '@/lib/domain/diagram-filter/diagram-filter';
 import { useDiagramFilter } from '@/context/diagram-filter-context/use-diagram-filter';
 import { filterTable } from '@/lib/domain/diagram-filter/filter';
@@ -274,6 +276,7 @@ export interface CanvasProps {
 }
 
 export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
+    useNoteParentAreas();
     const { getEdge, getInternalNode, getNode } = useReactFlow();
     const updateNodeInternals = useUpdateNodeInternals();
     const [selectedTableIds, setSelectedTableIds] = useState<string[]>([]);
@@ -1053,8 +1056,9 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                         (a) => a.id === areaChange.id
                     );
                     if (currentArea && areaChange.position) {
-                        const deltaX = areaChange.position.x - currentArea.x;
-                        const deltaY = areaChange.position.y - currentArea.y;
+                        const position = areaChange.position;
+                        const deltaX = position.x - currentArea.x;
+                        const deltaY = position.y - currentArea.y;
 
                         // Find child tables and create visual position changes
                         const childTables = tables.filter(
@@ -1072,6 +1076,24 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                                 dragging: true,
                             });
                         });
+                        moveAreaNotes(notes, currentArea, position).forEach(
+                            (note) => {
+                                if (
+                                    !changes.some(
+                                        (change) =>
+                                            change.type === 'position' &&
+                                            change.id === note.id
+                                    )
+                                ) {
+                                    additionalChanges.push({
+                                        id: note.id,
+                                        type: 'position',
+                                        position: { x: note.x, y: note.y },
+                                        dragging: true,
+                                    });
+                                }
+                            }
+                        );
                     }
                 });
 
@@ -1088,10 +1110,18 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
 
             // Then, detect note changes
             const {
-                positionChanges: notePositionChanges,
+                positionChanges: allNotePositionChanges,
                 removeChanges: noteRemoveChanges,
                 sizeChanges: noteSizeChanges,
             } = findRelevantNodesChanges(changesToApply, 'note');
+            const notePositionChanges = allNotePositionChanges.filter(
+                (change) => {
+                    const note = notes.find((item) => item.id === change.id);
+                    return !areaPositionChanges.some(
+                        (areaChange) => areaChange.id === note?.parentAreaId
+                    );
+                }
+            );
 
             // Then, detect table changes
             const { positionChanges, removeChanges, sizeChanges } =
@@ -1331,6 +1361,7 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
             readonly,
             tables,
             areas,
+            notes,
             getNode,
         ]
     );

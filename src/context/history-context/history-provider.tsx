@@ -319,8 +319,17 @@ export const HistoryProvider: React.FC<React.PropsWithChildren> = ({
             addAreas: ({ undoData: { areaIds } }) => {
                 return removeAreas(areaIds, { updateHistory: false });
             },
-            removeAreas: ({ undoData: { areas } }) => {
-                return addAreas(areas, { updateHistory: false });
+            removeAreas: async ({ undoData: { areas, notes } }) => {
+                await addAreas(areas, { updateHistory: false });
+                await Promise.all(
+                    notes.map((note) =>
+                        updateNote(
+                            note.id,
+                            { parentAreaId: note.parentAreaId },
+                            { updateHistory: false }
+                        )
+                    )
+                );
             },
             updateArea: ({ undoData: { areaId, area } }) => {
                 return updateArea(areaId, area, { updateHistory: false });

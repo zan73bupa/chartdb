@@ -34,6 +34,7 @@ import {
     type DBCustomType,
 } from '@/lib/domain/db-custom-type';
 import { getDefaultPrimaryKeyType } from '@/lib/data/data-types/data-types';
+import { moveAreaNotes } from '@/lib/utils/area-utils';
 
 export interface ChartDBProviderProps {
     diagram?: Diagram;
@@ -1682,14 +1683,30 @@ export const ChartDBProvider: React.FC<
             const prevAreas = [
                 ...areas.filter((area) => ids.includes(area.id)),
             ];
+            const affectedNotes = notes.filter(
+                (note) => note.parentAreaId && ids.includes(note.parentAreaId)
+            );
 
             setAreas((areas) => areas.filter((area) => !ids.includes(area.id)));
+            setNotes((notes) =>
+                notes.map((note) =>
+                    note.parentAreaId && ids.includes(note.parentAreaId)
+                        ? { ...note, parentAreaId: null }
+                        : note
+                )
+            );
 
             const updatedAt = new Date();
             setDiagramUpdatedAt(updatedAt);
 
             await Promise.all([
                 ...ids.map((id) => db.deleteArea({ diagramId, id })),
+                ...affectedNotes.map((note) =>
+                    db.updateNote({
+                        id: note.id,
+                        attributes: { parentAreaId: null },
+                    })
+                ),
                 db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
             ]);
 
@@ -1697,12 +1714,12 @@ export const ChartDBProvider: React.FC<
                 addUndoAction({
                     action: 'removeAreas',
                     redoData: { areaIds: ids },
-                    undoData: { areas: prevAreas },
+                    undoData: { areas: prevAreas, notes: affectedNotes },
                 });
                 resetRedoStack();
             }
         },
-        [db, diagramId, setAreas, areas, addUndoAction, resetRedoStack]
+        [db, diagramId, setAreas, areas, notes, addUndoAction, resetRedoStack]
     );
 
     const removeArea: ChartDBContext['removeArea'] = useCallback(
@@ -1719,10 +1736,29 @@ export const ChartDBProvider: React.FC<
             options = { updateHistory: true }
         ) => {
             const prevArea = getArea(id);
+            const movedNotes = prevArea
+                ? moveAreaNotes(notes, prevArea, {
+                      x: area.x ?? prevArea.x,
+                      y: area.y ?? prevArea.y,
+                  })
+                : [];
+            const movedNoteMap = new Map(
+                movedNotes.map((note) => [note.id, note])
+            );
 
             setAreas((areas) =>
                 areas.map((a) => (a.id === id ? { ...a, ...area } : a))
             );
+            if (movedNotes.length > 0) {
+                setNotes((currentNotes) =>
+                    currentNotes.map((note) => {
+                        const moved = movedNoteMap.get(note.id);
+                        return moved
+                            ? { ...note, x: moved.x, y: moved.y }
+                            : note;
+                    })
+                );
+            }
 
             const updatedAt = new Date();
             setDiagramUpdatedAt(updatedAt);
@@ -1730,6 +1766,12 @@ export const ChartDBProvider: React.FC<
             await Promise.all([
                 db.updateDiagram({ id: diagramId, attributes: { updatedAt } }),
                 db.updateArea({ id, attributes: area }),
+                ...movedNotes.map((note) =>
+                    db.updateNote({
+                        id: note.id,
+                        attributes: { x: note.x, y: note.y },
+                    })
+                ),
             ]);
 
             if (!!prevArea && options.updateHistory) {
@@ -1741,7 +1783,7 @@ export const ChartDBProvider: React.FC<
                 resetRedoStack();
             }
         },
-        [db, diagramId, setAreas, getArea, addUndoAction, resetRedoStack]
+        [db, diagramId, setAreas, getArea, notes, addUndoAction, resetRedoStack]
     );
 
     // Note operations

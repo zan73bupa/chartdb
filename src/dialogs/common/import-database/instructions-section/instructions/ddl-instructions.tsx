@@ -65,6 +65,7 @@ const DDLInstructionsMap: Record<DatabaseType, DDLInstruction[]> = {
         },
     ],
     [DatabaseType.CLICKHOUSE]: [],
+    [DatabaseType.DATABRICKS]: [],
     [DatabaseType.COCKROACHDB]: [
         {
             text: 'Install pg_dump.',

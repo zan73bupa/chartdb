@@ -13,6 +13,7 @@ const astDatabaseTypes: Record<DatabaseType, string> = {
     [DatabaseType.SQLITE]: 'postgresql',
     [DatabaseType.SQL_SERVER]: 'postgresql',
     [DatabaseType.CLICKHOUSE]: 'postgresql',
+    [DatabaseType.DATABRICKS]: 'postgresql',
     [DatabaseType.COCKROACHDB]: 'postgresql',
     [DatabaseType.ORACLE]: 'postgresql',
 };

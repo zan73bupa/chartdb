@@ -7,6 +7,7 @@ import { mariaDBQuery } from './maria-script';
 import type { DatabaseEdition } from '@/lib/domain/database-edition';
 import type { DatabaseClient } from '@/lib/domain/database-clients';
 import { clickhouseQuery } from './clickhouse-script';
+import { databricksQuery } from './databricks-script';
 import { cockroachdbQuery } from './cockroachdb-script';
 import { oracleDBQuery } from './oracle-script';
 
@@ -26,6 +27,7 @@ export const importMetadataScripts: ImportMetadataScripts = {
     [DatabaseType.SQL_SERVER]: getSqlServerQuery,
     [DatabaseType.MARIADB]: () => mariaDBQuery,
     [DatabaseType.CLICKHOUSE]: () => clickhouseQuery,
+    [DatabaseType.DATABRICKS]: () => databricksQuery,
     [DatabaseType.COCKROACHDB]: () => cockroachdbQuery,
     [DatabaseType.ORACLE]: () => oracleDBQuery,
 };

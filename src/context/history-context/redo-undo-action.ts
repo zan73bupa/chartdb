@@ -168,7 +168,7 @@ type RedoUndoActionUpdateArea = RedoUndoActionBase<
 type RedoUndoActionRemoveAreas = RedoUndoActionBase<
     'removeAreas',
     { areaIds: string[] },
-    { areas: Area[] }
+    { areas: Area[]; notes: Note[] }
 >;
 
 type RedoUndoActionAddCustomTypes = RedoUndoActionBase<
