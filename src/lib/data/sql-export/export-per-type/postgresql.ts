@@ -285,7 +285,7 @@ export function exportPostgreSQL({
                                 typeWithSize = `${typeName}(${field.characterMaximumLength})`;
                             }
                         }
-                        if (field.precision && field.scale) {
+                        if (field.precision != null && field.scale != null) {
                             if (
                                 typeName.toLowerCase() === 'decimal' ||
                                 typeName.toLowerCase() === 'numeric'

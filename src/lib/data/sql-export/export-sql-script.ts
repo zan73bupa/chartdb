@@ -421,7 +421,7 @@ export const exportBaseSQL = ({
             );
 
             if (isNumericType) {
-                if (field.precision && field.scale) {
+                if (field.precision != null && field.scale != null) {
                     sqlScript += `(${field.precision}, ${field.scale})`;
                 } else if (field.precision) {
                     sqlScript += `(${field.precision})`;

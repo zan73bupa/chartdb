@@ -127,6 +127,8 @@ export const en = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'All tables are hidden',
                 show_all: 'Show all',
+                partial_area_visibility:
+                    '{{checked}} of {{total}} tables and views are checked, including filtered items. This checkbox changes only listed items.',
 
                 table: {
                     fields: 'Fields',

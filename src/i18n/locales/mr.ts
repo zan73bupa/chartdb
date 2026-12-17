@@ -133,6 +133,8 @@ export const mr: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'सर्व टेबल्स लपवलेले आहेत',
                 show_all: 'सर्व दाखवा',
+                partial_area_visibility:
+                    '{{total}} टेबल आणि व्ह्यूपैकी {{checked}} निवडले आहेत; यात फिल्टर केलेल्या घटकांचाही समावेश आहे. हा चेकबॉक्स फक्त यादीतील घटक बदलतो.',
 
                 table: {
                     fields: 'फील्ड्स',

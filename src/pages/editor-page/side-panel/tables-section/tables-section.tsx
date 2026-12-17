@@ -54,7 +54,7 @@ export const TablesSection: React.FC<TablesSectionProps> = () => {
         return tablesFilteredByDiagram.length === 0;
     }, [hasActiveFilter, tables.length, tablesFilteredByDiagram.length]);
 
-    // Apply additional filters (text search and views) on top of diagram-filtered tables
+    // Keep hidden tables in the list so they can be shown again.
     const filteredTables = useMemo(() => {
         const filterTableName: (table: DBTable) => boolean = (table) =>
             !filterText?.trim?.() ||
@@ -63,10 +63,8 @@ export const TablesSection: React.FC<TablesSectionProps> = () => {
         const filterViews: (table: DBTable) => boolean = (table) =>
             showDBViews ? true : !table.isView;
 
-        return tablesFilteredByDiagram
-            .filter(filterTableName)
-            .filter(filterViews);
-    }, [tablesFilteredByDiagram, filterText, showDBViews]);
+        return tables.filter(filterTableName).filter(filterViews);
+    }, [tables, filterText, showDBViews]);
 
     const getCenterLocation = useCallback(() => {
         const padding = 80;

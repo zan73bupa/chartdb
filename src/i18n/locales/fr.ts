@@ -128,6 +128,8 @@ export const fr: LanguageTranslation = {
                 show_dbml: "Afficher l'éditeur DBML",
                 all_hidden: 'Toutes les tables sont masquées',
                 show_all: 'Tout afficher',
+                partial_area_visibility:
+                    '{{checked}} tables et vues sur {{total}} sont cochées, éléments filtrés compris. Cette case ne modifie que les éléments affichés dans la liste.',
 
                 table: {
                     fields: 'Champs',

@@ -32,6 +32,8 @@ import {
     SelectValue,
 } from '@/components/select/select';
 import { useChartDB } from '@/hooks/use-chartdb';
+import { DatabaseType as DatabaseTypeValue } from '@/lib/domain/database-type';
+import { isValidDatabricksDecimal } from '@/lib/data/data-types/databricks-data-types';
 
 export interface TableFieldPopoverProps {
     field: DBField;
@@ -99,9 +101,17 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
     const debouncedUpdateField = useDebounce(updateFieldStable, 200);
 
     const prevFieldRef = useRef<DBField>(field);
+    const invalidDatabricksDecimal =
+        databaseType === DatabaseTypeValue.DATABRICKS &&
+        field.type.id === 'decimal' &&
+        !isValidDatabricksDecimal(localField.precision, localField.scale);
 
     useEffect(() => {
-        if (isOpen && !equal(prevFieldRef.current, localField)) {
+        if (
+            isOpen &&
+            !invalidDatabricksDecimal &&
+            !equal(prevFieldRef.current, localField)
+        ) {
             debouncedUpdateField({
                 comments: localField.comments,
                 characterMaximumLength: localField.characterMaximumLength,
@@ -114,7 +124,7 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
             });
         }
         prevFieldRef.current = localField;
-    }, [localField, debouncedUpdateField, isOpen]);
+    }, [localField, debouncedUpdateField, isOpen, invalidDatabricksDecimal]);
 
     const dataFieldType = useMemo(
         () => findDataTypeDataById(field.type.id, databaseType),
@@ -373,7 +383,7 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
                             <div className="flex gap-2">
                                 <div className="flex flex-1 flex-col gap-2">
                                     <Label
-                                        htmlFor="width"
+                                        htmlFor={`precision-${field.id}`}
                                         className="text-subtitle"
                                     >
                                         {t(
@@ -381,6 +391,7 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
                                         )}
                                     </Label>
                                     <Input
+                                        id={`precision-${field.id}`}
                                         value={localField.precision ?? ''}
                                         type="number"
                                         max={
@@ -413,7 +424,12 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
                                             setLocalField((current) => ({
                                                 ...current,
                                                 precision: e.target.value
-                                                    ? parseInt(e.target.value)
+                                                    ? databaseType ===
+                                                      DatabaseTypeValue.DATABRICKS
+                                                        ? Number(e.target.value)
+                                                        : parseInt(
+                                                              e.target.value
+                                                          )
                                                     : undefined,
                                             }))
                                         }
@@ -423,7 +439,7 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
                                 </div>
                                 <div className="flex flex-1 flex-col gap-2">
                                     <Label
-                                        htmlFor="width"
+                                        htmlFor={`scale-${field.id}`}
                                         className="text-subtitle"
                                     >
                                         {t(
@@ -431,27 +447,19 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
                                         )}
                                     </Label>
                                     <Input
+                                        id={`scale-${field.id}`}
                                         value={localField.scale ?? ''}
                                         max={
-                                            dataFieldType?.fieldAttributes
-                                                ?.scale
-                                                ? (
-                                                      dataFieldType
-                                                          ?.fieldAttributes
-                                                          ?.scale as FieldAttributeRange
-                                                  ).max
-                                                : undefined
+                                            databaseType ===
+                                                DatabaseTypeValue.DATABRICKS &&
+                                            field.type.id === 'decimal'
+                                                ? (localField.precision ?? 38)
+                                                : dataFieldType?.fieldAttributes
+                                                      ?.scale?.max
                                         }
                                         min={
                                             dataFieldType?.fieldAttributes
-                                                ?.scale
-                                                ? (
-                                                      findDataTypeDataById(
-                                                          field.type.id
-                                                      )?.fieldAttributes
-                                                          ?.scale as FieldAttributeRange
-                                                  ).min
-                                                : undefined
+                                                ?.scale?.min
                                         }
                                         placeholder={
                                             dataFieldType?.fieldAttributes
@@ -464,7 +472,12 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
                                             setLocalField((current) => ({
                                                 ...current,
                                                 scale: e.target.value
-                                                    ? parseInt(e.target.value)
+                                                    ? databaseType ===
+                                                      DatabaseTypeValue.DATABRICKS
+                                                        ? Number(e.target.value)
+                                                        : parseInt(
+                                                              e.target.value
+                                                          )
                                                     : undefined,
                                             }))
                                         }
@@ -473,6 +486,14 @@ export const TableFieldPopover: React.FC<TableFieldPopoverProps> = ({
                                     />
                                 </div>
                             </div>
+                        ) : null}
+                        {invalidDatabricksDecimal ? (
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
+                                {`${t('side_panel.tables_section.table.field_actions.precision')}: 1–38; ${t('side_panel.tables_section.table.field_actions.scale')}: 0–${t('side_panel.tables_section.table.field_actions.precision')}`}
+                            </p>
                         ) : null}
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="width" className="text-subtitle">

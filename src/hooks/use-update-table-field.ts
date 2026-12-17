@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import { useChartDB } from './use-chartdb';
 import { useDebounce } from './use-debounce-v2';
-import type { DatabaseType, DBField, DBTable } from '@/lib/domain';
+import { DatabaseType, type DBField, type DBTable } from '@/lib/domain';
 import type {
     SelectBoxOption,
     SelectBoxProps,
@@ -15,6 +15,9 @@ import {
 } from '@/lib/data/data-types/data-types';
 import { generateDBFieldSuffix } from '@/lib/domain/db-field';
 import type { DataTypeData } from '@/lib/data/data-types/data-types';
+import { isValidDatabricksDecimal } from '@/lib/data/data-types/databricks-data-types';
+import { useToast } from '@/components/toast/use-toast';
+import { useTranslation } from 'react-i18next';
 
 const generateFieldRegexPatterns = (
     dataType: DataTypeData,
@@ -82,6 +85,8 @@ export const useUpdateTableField = (
         updateField: chartDBUpdateField,
         removeField: chartDBRemoveField,
     } = useChartDB();
+    const { toast } = useToast();
+    const { t } = useTranslation();
 
     // Local state for responsive UI
     const [localFieldName, setLocalFieldName] = useState(field.name);
@@ -235,8 +240,23 @@ export const useUpdateTableField = (
                     precision = field.precision;
                 }
 
-                if (dataType?.fieldAttributes?.scale && field.scale) {
+                if (dataType?.fieldAttributes?.scale && field.scale != null) {
                     scale = field.scale;
+                }
+            }
+
+            if (
+                databaseType === DatabaseType.DATABRICKS &&
+                dataType.id === 'decimal'
+            ) {
+                precision ??= dataType.fieldAttributes?.precision?.default;
+                scale ??= dataType.fieldAttributes?.scale?.default;
+                if (!isValidDatabricksDecimal(precision, scale)) {
+                    toast({
+                        variant: 'destructive',
+                        description: `${t('side_panel.tables_section.table.field_actions.precision')}: 1–38; ${t('side_panel.tables_section.table.field_actions.scale')}: 0–${t('side_panel.tables_section.table.field_actions.precision')}`,
+                    });
+                    return;
                 }
             }
 
@@ -268,6 +288,8 @@ export const useUpdateTableField = (
             field.scale,
             field.id,
             table.id,
+            t,
+            toast,
         ]
     );
 

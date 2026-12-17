@@ -128,6 +128,8 @@ export const hr: LanguageTranslation = {
                 show_dbml: 'Prikaži DBML uređivač',
                 all_hidden: 'Sve tablice su skrivene',
                 show_all: 'Prikaži sve',
+                partial_area_visibility:
+                    'Označeno je {{checked}} od {{total}} tablica i pogleda, uključujući filtrirane stavke. Ovaj potvrdni okvir mijenja samo stavke prikazane na popisu.',
 
                 table: {
                     fields: 'Polja',

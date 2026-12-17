@@ -130,6 +130,8 @@ export const ar: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'جميع الجداول مخفية',
                 show_all: 'عرض الكل',
+                partial_area_visibility:
+                    'تم تحديد {{checked}} من أصل {{total}} من الجداول والعروض، بما في ذلك العناصر المستبعدة بالتصفية. يغيّر مربع الاختيار العناصر المدرجة فقط.',
 
                 table: {
                     fields: 'الحقول',

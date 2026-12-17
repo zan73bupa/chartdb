@@ -126,11 +126,11 @@ const formatPrecisionAndScale = (
     scale: number | null | undefined,
     fallback: string
 ): string => {
-    if (precision && scale) {
+    if (precision != null && scale != null) {
         return `(${precision}, ${scale})`;
     }
 
-    if (precision) {
+    if (precision != null) {
         return `(${precision})`;
     }
 

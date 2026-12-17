@@ -7,6 +7,10 @@ import {
     type DatabaseMetadata,
 } from '../metadata-types/database-metadata';
 import { fixMetadataJson } from '../utils';
+import { generateDBFieldSuffix } from '@/lib/domain/db-field';
+import { importDBMLToDiagram } from '@/lib/dbml/dbml-import/dbml-import';
+import { generateDBMLFromDiagram } from '@/lib/dbml/dbml-export/dbml-export';
+import { exportBaseSQL } from '@/lib/data/sql-export/export-sql-script';
 
 const metadata: DatabaseMetadata = {
     database_name: 'main',
@@ -145,6 +149,108 @@ describe('Databricks metadata import', () => {
         ).toMatchObject({
             isView: true,
             isMaterializedView: true,
+            fields: [
+                {
+                    type: { id: 'decimal', name: 'decimal' },
+                    precision: 12,
+                    scale: 2,
+                },
+            ],
+        });
+    });
+
+    it('preserves zero scale and nested complex types through metadata import', async () => {
+        const diagram = await loadFromDatabaseMetadata({
+            databaseType: DatabaseType.DATABRICKS,
+            databaseMetadata: {
+                ...metadata,
+                columns: [
+                    ...metadata.columns,
+                    {
+                        schema: 'reporting',
+                        table: 'daily',
+                        name: 'whole',
+                        type: 'DECIMAL(38,0)',
+                        ordinal_position: 1,
+                        nullable: true,
+                        precision: { precision: 38, scale: 0 },
+                    },
+                    {
+                        schema: 'reporting',
+                        table: 'daily',
+                        name: 'nested',
+                        type: 'STRUCT<amount:DECIMAL(12,2)>',
+                        ordinal_position: 2,
+                        nullable: true,
+                    },
+                    {
+                        schema: 'reporting',
+                        table: 'daily',
+                        name: 'default_decimal',
+                        type: 'DECIMAL',
+                        ordinal_position: 3,
+                        nullable: true,
+                    },
+                    {
+                        schema: 'reporting',
+                        table: 'daily',
+                        name: 'precision_only',
+                        type: 'NUMERIC(7)',
+                        ordinal_position: 4,
+                        nullable: true,
+                    },
+                ],
+            },
+        });
+        const fields = diagram.tables?.find(
+            (table) => table.name === 'daily'
+        )?.fields;
+        const whole = fields?.find((field) => field.name === 'whole');
+        expect(whole).toMatchObject({
+            type: { id: 'decimal', name: 'decimal' },
+            precision: 38,
+            scale: 0,
+        });
+        expect(generateDBFieldSuffix(whole!)).toBe('(38, 0)');
+        expect(
+            fields?.find((field) => field.name === 'nested')?.type.name
+        ).toBe('struct<amount:decimal(12,2)>');
+        expect(
+            fields?.find((field) => field.name === 'default_decimal')
+        ).toMatchObject({ precision: 10, scale: 0 });
+        expect(
+            fields?.find((field) => field.name === 'precision_only')
+        ).toMatchObject({
+            type: { id: 'decimal', name: 'decimal' },
+            precision: 7,
+            scale: 0,
+        });
+    });
+
+    it('round-trips decimal precision and zero scale through DBML', async () => {
+        const diagram = await importDBMLToDiagram(
+            'Table amounts {\n  total decimal(12,0)\n}',
+            { databaseType: DatabaseType.DATABRICKS }
+        );
+        expect(diagram.tables?.[0].fields[0]).toMatchObject({
+            type: { id: 'decimal', name: 'decimal' },
+            precision: 12,
+            scale: 0,
+        });
+        expect(
+            exportBaseSQL({
+                diagram,
+                targetDatabaseType: DatabaseType.DATABRICKS,
+            })
+        ).toContain('decimal(12, 0)');
+        const exported = generateDBMLFromDiagram(diagram);
+        expect(exported.error).toBeFalsy();
+        const reimported = await importDBMLToDiagram(exported.inlineDbml, {
+            databaseType: DatabaseType.DATABRICKS,
+        });
+        expect(reimported.tables?.[0].fields[0]).toMatchObject({
+            precision: 12,
+            scale: 0,
         });
     });
 

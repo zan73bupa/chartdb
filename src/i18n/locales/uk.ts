@@ -129,6 +129,8 @@ export const uk: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'Всі таблиці приховані',
                 show_all: 'Показати все',
+                partial_area_visibility:
+                    'Позначено {{checked}} з {{total}} таблиць і подань, включно з відфільтрованими. Цей прапорець змінює лише елементи у списку.',
 
                 table: {
                     fields: 'Поля',

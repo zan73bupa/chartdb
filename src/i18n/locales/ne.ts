@@ -131,6 +131,8 @@ export const ne: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'सबै तालिकाहरू लुकेका छन्',
                 show_all: 'सबै देखाउनुहोस्',
+                partial_area_visibility:
+                    '{{total}} तालिका र भ्यूमध्ये {{checked}} छानिएका छन्, जसमा फिल्टर गरिएका वस्तुहरू पनि समावेश छन्। यो चेकबक्सले सूचीमा देखिएका वस्तुहरू मात्र परिवर्तन गर्छ।',
 
                 table: {
                     fields: 'क्षेत्रहरू',

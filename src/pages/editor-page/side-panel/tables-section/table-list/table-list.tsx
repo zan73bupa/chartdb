@@ -1,5 +1,6 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Accordion } from '@/components/accordion/accordion';
+import { Checkbox } from '@/components/checkbox/checkbox';
 import { TableListItem } from './table-list-item/table-list-item';
 import type { DBTable } from '@/lib/domain/db-table';
 import { useLayout } from '@/hooks/use-layout';
@@ -16,17 +17,96 @@ import {
     SortableContext,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useChartDB } from '@/hooks/use-chartdb.ts';
+import { useChartDB } from '@/hooks/use-chartdb';
+import { useDiagramFilter } from '@/context/diagram-filter-context/use-diagram-filter';
+import { filterTable } from '@/lib/domain/diagram-filter/filter';
+import { defaultSchemas } from '@/lib/data/default-schemas';
+import { ChevronDown } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 
 export interface TableListProps {
     tables: DBTable[];
 }
 
-export const TableList: React.FC<TableListProps> = ({ tables }) => {
-    const { updateTablesState } = useChartDB();
+const compareTables = (a: DBTable, b: DBTable): number => {
+    if (a.order != null && b.order == null) return -1;
+    if (a.order == null && b.order != null) return 1;
+    if (a.order != null && b.order != null) return a.order - b.order;
+    if (a.isView !== b.isView) return a.isView ? 1 : -1;
+    return a.name.localeCompare(b.name);
+};
 
+export const TableList: React.FC<TableListProps> = ({ tables }) => {
+    const {
+        tables: allTables,
+        areas,
+        databaseType,
+        updateTablesState,
+    } = useChartDB();
+    const { filter, loading, addTablesToFilter, removeTablesFromFilter } =
+        useDiagramFilter();
+    const { t } = useTranslation();
+    const descriptionPrefix = useId();
     const { openTableFromSidebar, openedTableInSidebar } = useLayout();
+    const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
+        () => new Set()
+    );
     const lastOpenedTable = React.useRef<string | null>(null);
+
+    const groups = useMemo(() => {
+        const areaIds = new Set(areas.map((area) => area.id));
+        const groupsById = new Map(
+            areas.map((area) => [
+                `area:${area.id}`,
+                {
+                    id: `area:${area.id}`,
+                    name: area.name,
+                    all: [] as DBTable[],
+                    shown: [] as DBTable[],
+                },
+            ])
+        );
+        const ungrouped = {
+            id: 'ungrouped',
+            name: t('table_node_context_menu.no_area'),
+            all: [] as DBTable[],
+            shown: [] as DBTable[],
+        };
+        const shownIds = new Set(tables.map((table) => table.id));
+
+        for (const table of allTables) {
+            const group =
+                table.parentAreaId && areaIds.has(table.parentAreaId)
+                    ? groupsById.get(`area:${table.parentAreaId}`)!
+                    : ungrouped;
+            group.all.push(table);
+            if (shownIds.has(table.id)) group.shown.push(table);
+        }
+
+        return [...groupsById.values(), ungrouped]
+            .filter((group) => group.shown.length > 0)
+            .map((group) => ({
+                ...group,
+                all: group.all.sort(compareTables),
+                shown: group.shown.sort(compareTables),
+            }));
+    }, [areas, allTables, tables, t]);
+
+    const openedGroupId = groups.find((group) =>
+        group.shown.some((table) => table.id === openedTableInSidebar)
+    )?.id;
+
+    useEffect(() => {
+        if (!openedTableInSidebar || !openedGroupId) return;
+        setCollapsedGroups((current) => {
+            if (!current.has(openedGroupId)) return current;
+            const next = new Set(current);
+            next.delete(openedGroupId);
+            return next;
+        });
+    }, [openedTableInSidebar, openedGroupId]);
+
     const refs = useMemo(
         () =>
             tables.reduce(
@@ -39,53 +119,60 @@ export const TableList: React.FC<TableListProps> = ({ tables }) => {
         [tables]
     );
 
-    const scrollToTable = useCallback(
-        (id: string) =>
-            refs[id]?.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start',
-            }),
-        [refs]
-    );
-
-    const sensors = useSensors(useSensor(PointerSensor));
-
-    const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
-
-        if (active?.id !== over?.id && !!over && !!active) {
-            const oldIndex = tables.findIndex(
-                (table) => table.id === active.id
-            );
-            const newIndex = tables.findIndex((table) => table.id === over.id);
-
-            const tablesOrders = arrayMove<DBTable>(
-                tables,
-                oldIndex,
-                newIndex
-            ).reduce((acc, table, index) => {
-                acc.set(table.id, index);
-                return acc;
-            }, new Map<string, number>());
-
-            updateTablesState((tables: DBTable[]) =>
-                tables.map((table) => ({
-                    id: table.id,
-                    order: tablesOrders.get(table.id),
-                }))
-            );
-        }
-    };
-
     const handleScrollToTable = useCallback(() => {
         if (
             openedTableInSidebar &&
             lastOpenedTable.current !== openedTableInSidebar
         ) {
-            lastOpenedTable.current = openedTableInSidebar;
-            scrollToTable(openedTableInSidebar);
+            const element = refs[openedTableInSidebar]?.current;
+            if (element) {
+                lastOpenedTable.current = openedTableInSidebar;
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
-    }, [scrollToTable, openedTableInSidebar]);
+    }, [refs, openedTableInSidebar]);
+
+    const sensors = useSensors(useSensor(PointerSensor));
+    const handleDragEnd = ({ active, over }: DragEndEvent) => {
+        if (!over || active.id === over.id) return;
+        const group = groups.find((item) =>
+            item.all.some((table) => table.id === active.id)
+        );
+        if (!group) return;
+        const oldIndex = group.all.findIndex((table) => table.id === active.id);
+        const newIndex = group.all.findIndex((table) => table.id === over.id);
+        if (newIndex < 0) return;
+        const orders = new Map(
+            arrayMove(group.all, oldIndex, newIndex).map((table, index) => [
+                table.id,
+                index,
+            ])
+        );
+        updateTablesState((current) =>
+            current.map((table) =>
+                orders.has(table.id)
+                    ? { id: table.id, order: orders.get(table.id) }
+                    : { id: table.id }
+            )
+        );
+    };
+
+    const isVisible = useCallback(
+        (table: DBTable) =>
+            filterTable({
+                table,
+                filter,
+                options: { defaultSchema: defaultSchemas[databaseType] },
+            }),
+        [filter, databaseType]
+    );
+    const setVisibility = useCallback(
+        (tableIds: string[], visible: boolean) => {
+            if (visible) addTablesToFilter({ tableIds });
+            else removeTablesFromFilter({ tableIds });
+        },
+        [addTablesToFilter, removeTablesFromFilter]
+    );
 
     return (
         <Accordion
@@ -102,45 +189,108 @@ export const TableList: React.FC<TableListProps> = ({ tables }) => {
                 onDragEnd={handleDragEnd}
             >
                 <SortableContext
-                    items={tables}
+                    items={groups.flatMap((group) =>
+                        group.shown.map((table) => table.id)
+                    )}
                     strategy={verticalListSortingStrategy}
                 >
-                    {tables
-                        .sort((table1: DBTable, table2: DBTable) => {
-                            // if one table has order and the other doesn't, the one with order should come first
-                            if (table1.order && table2.order === undefined) {
-                                return -1;
-                            }
-
-                            if (table1.order === undefined && table2.order) {
-                                return 1;
-                            }
-
-                            // if both tables have order, sort by order
-                            if (
-                                table1.order !== undefined &&
-                                table2.order !== undefined
-                            ) {
-                                return (
-                                    (table1.order ?? 0) - (table2.order ?? 0)
-                                );
-                            }
-
-                            // if both tables don't have order, sort by name
-                            if (table1.isView === table2.isView) {
-                                // Both are either tables or views, so sort alphabetically by name
-                                return table1.name.localeCompare(table2.name);
-                            }
-                            // If one is a view and the other is not, put tables first
-                            return table1.isView ? 1 : -1;
-                        })
-                        .map((table) => (
-                            <TableListItem
-                                key={table.id}
-                                table={table}
-                                ref={refs[table.id]}
-                            />
-                        ))}
+                    {groups.map((group, index) => {
+                        const visibleCount = group.all.filter(isVisible).length;
+                        const checked =
+                            visibleCount === group.all.length
+                                ? true
+                                : visibleCount === 0
+                                  ? false
+                                  : 'indeterminate';
+                        const expanded = !collapsedGroups.has(group.id);
+                        const descriptionId = `${descriptionPrefix}-${index}`;
+                        return (
+                            <div
+                                key={group.id}
+                                role="group"
+                                aria-label={group.name}
+                                className="w-full"
+                            >
+                                <div className="flex items-center gap-2 rounded-md bg-muted/50 px-2">
+                                    <Checkbox
+                                        aria-label={group.name}
+                                        aria-describedby={
+                                            checked === 'indeterminate'
+                                                ? descriptionId
+                                                : undefined
+                                        }
+                                        checked={checked}
+                                        disabled={loading}
+                                        onCheckedChange={() =>
+                                            setVisibility(
+                                                group.shown.map(
+                                                    (table) => table.id
+                                                ),
+                                                !group.shown.every(isVisible)
+                                            )
+                                        }
+                                    />
+                                    <button
+                                        type="button"
+                                        className="flex min-w-0 flex-1 items-center gap-2 py-2 text-left text-sm font-medium"
+                                        aria-expanded={expanded}
+                                        onClick={() =>
+                                            setCollapsedGroups((current) => {
+                                                const next = new Set(current);
+                                                if (expanded)
+                                                    next.add(group.id);
+                                                else next.delete(group.id);
+                                                return next;
+                                            })
+                                        }
+                                    >
+                                        <ChevronDown
+                                            className={cn(
+                                                'size-4 shrink-0 transition-transform',
+                                                !expanded && '-rotate-90'
+                                            )}
+                                        />
+                                        <span className="truncate">
+                                            {group.name}
+                                        </span>
+                                    </button>
+                                </div>
+                                {checked === 'indeterminate' ? (
+                                    <p
+                                        id={descriptionId}
+                                        className="px-2 py-1 text-xs text-muted-foreground"
+                                    >
+                                        {t(
+                                            'side_panel.tables_section.partial_area_visibility',
+                                            {
+                                                checked: visibleCount,
+                                                total: group.all.length,
+                                            }
+                                        )}
+                                    </p>
+                                ) : null}
+                                {expanded ? (
+                                    <div className="ml-3">
+                                        {group.shown.map((table) => (
+                                            <TableListItem
+                                                key={table.id}
+                                                table={table}
+                                                ref={refs[table.id]}
+                                                visible={isVisible(table)}
+                                                visibilityDisabled={loading}
+                                                onVisibilityChange={(visible) =>
+                                                    setVisibility(
+                                                        [table.id],
+                                                        visible
+                                                    )
+                                                }
+                                            />
+                                        ))}
+                                    </div>
+                                ) : null}
+                            </div>
+                        );
+                    })}
                 </SortableContext>
             </DndContext>
         </Accordion>

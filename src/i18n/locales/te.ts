@@ -131,6 +131,8 @@ export const te: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'అన్ని పట్టికలు దాచబడ్డాయి',
                 show_all: 'అన్ని చూపించు',
+                partial_area_visibility:
+                    '{{total}} పట్టికలు మరియు వ్యూలలో {{checked}} ఎంచుకోబడ్డాయి; ఫిల్టర్ చేసిన అంశాలు కూడా ఇందులో ఉన్నాయి. ఈ చెక్‌బాక్స్ జాబితాలో చూపిన అంశాలను మాత్రమే మారుస్తుంది.',
 
                 table: {
                     fields: 'ఫీల్డులు',

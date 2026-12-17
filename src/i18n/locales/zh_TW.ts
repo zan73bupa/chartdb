@@ -127,6 +127,8 @@ export const zh_TW: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: '所有表格已隱藏',
                 show_all: '顯示全部',
+                partial_area_visibility:
+                    '已勾選 {{total}} 個資料表與檢視中的 {{checked}} 個，包括篩選掉的項目。此核取方塊只會變更清單中的項目。',
 
                 table: {
                     fields: '欄位',

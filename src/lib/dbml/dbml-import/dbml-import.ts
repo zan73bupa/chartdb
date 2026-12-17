@@ -500,11 +500,10 @@ export const importDBMLToDiagram = async (
                         : precisionNum
                     : undefined;
 
-                const scale = scaleNum
-                    ? isNaN(scaleNum)
-                        ? undefined
-                        : scaleNum
-                    : undefined;
+                const scale =
+                    scaleNum !== undefined && !isNaN(scaleNum)
+                        ? scaleNum
+                        : undefined;
 
                 return {
                     precision,

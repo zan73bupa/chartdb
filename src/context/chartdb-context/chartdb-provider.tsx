@@ -35,6 +35,7 @@ import {
 } from '@/lib/domain/db-custom-type';
 import { getDefaultPrimaryKeyType } from '@/lib/data/data-types/data-types';
 import { moveAreaNotes } from '@/lib/utils/area-utils';
+import { normalizeDatabricksTable } from '@/lib/data/data-types/databricks-data-types';
 
 export interface ChartDBProviderProps {
     diagram?: Diagram;
@@ -60,7 +61,11 @@ export const ChartDBProvider: React.FC<
     const [databaseEdition, setDatabaseEdition] = useState<
         DatabaseEdition | undefined
     >();
-    const [tables, setTables] = useState<DBTable[]>(diagram?.tables ?? []);
+    const [tables, setTables] = useState<DBTable[]>(
+        diagram?.databaseType === DatabaseType.DATABRICKS
+            ? (diagram.tables ?? []).map(normalizeDatabricksTable)
+            : (diagram?.tables ?? [])
+    );
     const [relationships, setRelationships] = useState<DBRelationship[]>(
         diagram?.relationships ?? []
     );
@@ -664,6 +669,9 @@ export const ChartDBProvider: React.FC<
             const prevField = getField(tableId, fieldId);
 
             const updateTableFn = (table: DBTable) => {
+                if (databaseType === DatabaseType.DATABRICKS) {
+                    table = normalizeDatabricksTable(table);
+                }
                 const updatedTable: DBTable = {
                     ...table,
                     fields: table.fields.map((f) =>
@@ -718,7 +726,15 @@ export const ChartDBProvider: React.FC<
                 resetRedoStack();
             }
         },
-        [db, diagramId, setTables, addUndoAction, resetRedoStack, getField]
+        [
+            db,
+            diagramId,
+            databaseType,
+            setTables,
+            addUndoAction,
+            resetRedoStack,
+            getField,
+        ]
     );
 
     const removeField: ChartDBContext['removeField'] = useCallback(
@@ -1928,7 +1944,11 @@ export const ChartDBProvider: React.FC<
                 setDiagramName(diagram.name);
                 setDatabaseType(diagram.databaseType);
                 setDatabaseEdition(diagram.databaseEdition);
-                setTables(diagram.tables ?? []);
+                setTables(
+                    diagram.databaseType === DatabaseType.DATABRICKS
+                        ? (diagram.tables ?? []).map(normalizeDatabricksTable)
+                        : (diagram.tables ?? [])
+                );
                 setRelationships(diagram.relationships ?? []);
                 setDependencies(diagram.dependencies ?? []);
                 setAreas(diagram.areas ?? []);

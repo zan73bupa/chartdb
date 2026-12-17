@@ -131,6 +131,8 @@ export const de: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'Alle Tabellen sind ausgeblendet',
                 show_all: 'Alle anzeigen',
+                partial_area_visibility:
+                    '{{checked}} von {{total}} Tabellen und Ansichten sind ausgewählt, einschließlich ausgefilterter Elemente. Dieses Kontrollkästchen ändert nur aufgelistete Elemente.',
 
                 table: {
                     fields: 'Felder',

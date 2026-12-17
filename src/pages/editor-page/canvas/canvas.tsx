@@ -56,7 +56,6 @@ import {
 import { Button } from '@/components/button/button';
 import { useLayout } from '@/hooks/use-layout';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
-import { Badge } from '@/components/badge/badge';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from 'react-i18next';
 import type { DBTable } from '@/lib/domain/db-table';
@@ -124,6 +123,7 @@ import { filterTable } from '@/lib/domain/diagram-filter/filter';
 import { defaultSchemas } from '@/lib/data/default-schemas';
 import { useDiff } from '@/context/diff-context/use-diff';
 import { useClickAway } from 'react-use';
+import { DiagramRenderProgress } from './diagram-render-progress';
 
 const HIGHLIGHTED_EDGE_Z_INDEX = 1;
 const DEFAULT_EDGE_Z_INDEX = 0;
@@ -1833,24 +1833,6 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                             </div>
                         </div>
                     </Controls>
-                    {isLoadingDOM ? (
-                        <Controls
-                            position="top-center"
-                            orientation="horizontal"
-                            showZoom={false}
-                            showFitView={false}
-                            showInteractive={false}
-                            className="!shadow-none"
-                        >
-                            <Badge
-                                variant="default"
-                                className="bg-pink-600 text-white"
-                            >
-                                {t('loading_diagram')}
-                            </Badge>
-                        </Controls>
-                    ) : null}
-
                     {!isDesktop && !readonly ? (
                         <Controls
                             position="bottom-left"
@@ -1932,6 +1914,10 @@ export const Canvas: React.FC<CanvasProps> = ({ initialTables }) => {
                         <CanvasFilter onClose={() => setShowFilter(false)} />
                     ) : null}
                 </ReactFlow>
+                <DiagramRenderProgress
+                    nodes={nodes}
+                    waitingForNodes={filterLoading || isLoadingDOM}
+                />
                 <MarkerDefinitions />
             </div>
         </CanvasContextMenu>

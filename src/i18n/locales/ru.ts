@@ -128,6 +128,8 @@ export const ru: LanguageTranslation = {
                 show_dbml: 'Переключиться на редактор DBML',
                 all_hidden: 'Все таблицы скрыты',
                 show_all: 'Показать все',
+                partial_area_visibility:
+                    'Отмечено {{checked}} из {{total}} таблиц и представлений, включая отфильтрованные. Этот флажок меняет только элементы в списке.',
 
                 table: {
                     fields: 'Поля',

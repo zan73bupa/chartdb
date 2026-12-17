@@ -131,6 +131,8 @@ export const pt_BR: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'Todas as tabelas estão ocultas',
                 show_all: 'Mostrar tudo',
+                partial_area_visibility:
+                    '{{checked}} de {{total}} tabelas e views estão selecionadas, incluindo itens filtrados. Esta caixa altera apenas os itens listados.',
 
                 table: {
                     fields: 'Campos',

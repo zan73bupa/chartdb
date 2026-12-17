@@ -1,11 +1,12 @@
 import type { DBField } from '@/lib/domain';
-import type { DatabaseType } from '@/lib/domain';
+import { DatabaseType } from '@/lib/domain';
 import type { ColumnInfo } from '../metadata-types/column-info';
 import type { AggregatedIndexInfo } from '../metadata-types/index-info';
 import type { PrimaryKeyInfo } from '../metadata-types/primary-key-info';
 import type { TableInfo } from '../metadata-types/table-info';
 import { generateId } from '@/lib/utils';
 import { getPreferredSynonym } from '@/lib/data/data-types/data-types';
+import { normalizeDatabricksDecimal } from '@/lib/data/data-types/databricks-data-types';
 
 export const createFieldsFromMetadata = ({
     tableColumns,
@@ -53,7 +54,7 @@ export const createFieldsFromMetadata = ({
             ? { id: preferredType.id, name: preferredType.name }
             : initialType;
 
-        return {
+        const field: DBField = {
             id: generateId(),
             name: col.name,
             type: finalType,
@@ -69,10 +70,12 @@ export const createFieldsFromMetadata = ({
             col.character_maximum_length !== 'null'
                 ? { characterMaximumLength: col.character_maximum_length }
                 : {}),
-            ...(col.precision?.precision
+            ...(col.precision?.precision != null
                 ? { precision: col.precision.precision }
                 : {}),
-            ...(col.precision?.scale ? { scale: col.precision.scale } : {}),
+            ...(col.precision?.scale != null
+                ? { scale: col.precision.scale }
+                : {}),
             ...(col.default ? { default: col.default } : {}),
             ...(col.collation ? { collation: col.collation } : {}),
             ...(col.is_identity !== undefined
@@ -82,5 +85,8 @@ export const createFieldsFromMetadata = ({
             createdAt: Date.now(),
             comments: col.comment ? col.comment : undefined,
         };
+        return databaseType === DatabaseType.DATABRICKS
+            ? normalizeDatabricksDecimal(field)
+            : field;
     });
 };

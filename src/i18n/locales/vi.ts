@@ -130,6 +130,8 @@ export const vi: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'Tất cả bảng đã bị ẩn',
                 show_all: 'Hiển thị tất cả',
+                partial_area_visibility:
+                    'Đã chọn {{checked}} trong {{total}} bảng và khung nhìn, bao gồm cả mục bị lọc. Hộp kiểm này chỉ thay đổi các mục trong danh sách.',
 
                 table: {
                     fields: 'Trường',

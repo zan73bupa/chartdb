@@ -131,6 +131,8 @@ export const gu: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'બધી ટેબલ્સ છુપાયેલી છે',
                 show_all: 'બધું બતાવો',
+                partial_area_visibility:
+                    '{{total}} ટેબલ અને વ્યૂમાંથી {{checked}} પસંદ છે, જેમાં ફિલ્ટર થયેલી વસ્તુઓ પણ સામેલ છે. આ ચેકબોક્સ ફક્ત યાદીમાં દેખાતી વસ્તુઓ બદલે છે.',
 
                 table: {
                     fields: 'ફીલ્ડ્સ',

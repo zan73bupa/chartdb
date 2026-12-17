@@ -133,6 +133,8 @@ export const ja: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'すべてのテーブルが非表示です',
                 show_all: 'すべて表示',
+                partial_area_visibility:
+                    'フィルターされた項目を含む{{total}}個のテーブルとビューのうち{{checked}}個が選択されています。このチェックボックスは一覧の項目のみを変更します。',
 
                 table: {
                     fields: 'フィールド',

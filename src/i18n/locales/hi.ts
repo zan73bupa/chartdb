@@ -131,6 +131,8 @@ export const hi: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'सभी तालिकाएँ छिपी हुई हैं',
                 show_all: 'सभी दिखाएं',
+                partial_area_visibility:
+                    '{{total}} तालिकाओं और व्यू में से {{checked}} चुने गए हैं, जिनमें फ़िल्टर किए गए आइटम भी शामिल हैं। यह चेकबॉक्स केवल सूची में दिखाए गए आइटम बदलता है।',
 
                 table: {
                     fields: 'फ़ील्ड्स',

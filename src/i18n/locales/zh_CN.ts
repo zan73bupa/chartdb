@@ -127,6 +127,8 @@ export const zh_CN: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: '所有表格已隐藏',
                 show_all: '显示全部',
+                partial_area_visibility:
+                    '已勾选 {{total}} 个表和视图中的 {{checked}} 个，包括被筛选的项目。此复选框仅更改列表中的项目。',
 
                 table: {
                     fields: '字段',

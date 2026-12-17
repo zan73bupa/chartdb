@@ -130,6 +130,8 @@ export const id_ID: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'Semua tabel tersembunyi',
                 show_all: 'Tampilkan semua',
+                partial_area_visibility:
+                    '{{checked}} dari {{total}} tabel dan view dicentang, termasuk item yang difilter. Kotak centang ini hanya mengubah item yang tercantum.',
 
                 table: {
                     fields: 'Kolom',

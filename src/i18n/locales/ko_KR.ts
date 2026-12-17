@@ -130,6 +130,8 @@ export const ko_KR: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: '모든 테이블이 숨겨져 있습니다',
                 show_all: '모두 표시',
+                partial_area_visibility:
+                    '필터링된 항목을 포함한 테이블과 뷰 {{total}}개 중 {{checked}}개가 선택되었습니다. 이 확인란은 목록에 표시된 항목만 변경합니다.',
 
                 table: {
                     fields: '필드',

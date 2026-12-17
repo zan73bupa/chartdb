@@ -131,6 +131,8 @@ export const bn: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'সব টেবিল লুকানো আছে',
                 show_all: 'সব দেখান',
+                partial_area_visibility:
+                    '{{total}}টি টেবিল ও ভিউয়ের মধ্যে {{checked}}টি নির্বাচিত, ফিল্টার করা আইটেমসহ। এই চেকবক্স শুধু তালিকায় দেখানো আইটেম পরিবর্তন করে।',
 
                 table: {
                     fields: 'ফিল্ড',

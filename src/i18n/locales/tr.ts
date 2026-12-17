@@ -130,6 +130,8 @@ export const tr: LanguageTranslation = {
                 show_dbml: 'Show DBML Editor',
                 all_hidden: 'Tüm tablolar gizli',
                 show_all: 'Tümünü göster',
+                partial_area_visibility:
+                    'Filtrelenenler dahil {{total}} tablo ve görünümden {{checked}} tanesi seçili. Bu onay kutusu yalnızca listelenen öğeleri değiştirir.',
 
                 table: {
                     fields: 'Alanlar',
